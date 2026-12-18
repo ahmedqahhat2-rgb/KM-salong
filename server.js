@@ -5,8 +5,8 @@
  *  - Hindrar dubbelbokning (transaktion + unikt index per frisör och starttid)
  *  - SMS till ägaren vid varje bokning/avbokning (46elks)
  *  - SMS-bekräftelse + påminnelse till kunden med avbokningslänk
- *  - Kort sparas via Stripe vid bokning (ingen dragning). Avbokning senare än
- *    24 h före, eller uteblivet besök, debiteras med hela priset.
+ *  - Betalning sker i salongen. Uteblivet besök utan avbokning debiteras
+ *    med hela priset vid kundens nästa besök (hanteras manuellt i admin).
  *
  * Starta:  node server.js   (läser inställningar från .env – se README.md)
  */
@@ -42,7 +42,7 @@ const ENV = {
   ADMIN_KEY: process.env.ADMIN_KEY || '',
   DB_FILE: process.env.DB_FILE || path.join(__dirname, 'bokningar.db'),
 };
-const CARD_REQUIRED = !!ENV.STRIPE_SECRET;
+const CARD_REQUIRED = false; // Betalning sker i salongen – inget kort vid bokning
 const WINDOW_MS = CFG.cancelWindowHours * 3600e3;
 
 // ---------- databas ----------
@@ -314,8 +314,8 @@ const server = http.createServer(async (req, res) => {
         `NY BOKNING\n${svc.name} (${svc.min} min, ${svc.price} kr)\n${when}\n${CFG.staff.length > 1 ? `Frisör: ${st.name}\n` : ''}Kund: ${name}, ${phone}`);
       sendSms(phone,
         `Hej ${name.split(' ')[0]}! Din tid hos ${CFG.salonName} är bokad: ${svc.name} ${when}${CFG.staff.length > 1 ? ` hos ${st.name}` : ''}. Stengatan 1, Oskarshamn.\n` +
-        `Avboka kostnadsfritt senast ${CFG.cancelWindowHours} h innan: ${ENV.BASE_URL}/?avboka=${token}\n` +
-        `Senare avbokning eller uteblivet besök debiteras ${svc.price} kr.`);
+        `Betalning sker i salongen. Får du förhinder, avboka i förväg här: ${ENV.BASE_URL}/?avboka=${token}\n` +
+        `Uteblir du utan att ha avbokat debiteras ${svc.price} kr vid ditt nästa besök.`);
       return json(res, 201, { booking: publicBooking(db.prepare('SELECT * FROM bookings WHERE token=?').get(token)) });
     }
 
@@ -332,18 +332,16 @@ const server = http.createServer(async (req, res) => {
       if (b.start_ts < Date.now()) return json(res, 409, { error: 'Tiden har redan passerat.' });
       const late = b.start_ts - Date.now() < WINDOW_MS;
       const body_ = await body(req);
-      if (late && body_.acceptFee !== true) return json(res, 400, { error: 'Avbokningen sker inom 24 timmar och medför avgift.', lateCancel: true, fee: b.price });
-      let fee = { status: null, ref: null };
-      if (late) fee = await chargeFee(b, 'Sen avbokning');
+      const fee = { status: null, ref: null }; // ingen avbokningsavgift
       db.prepare(`UPDATE bookings SET status='cancelled', cancelled_at=?, fee_status=?, fee_ref=? WHERE id=?`)
         .run(Date.now(), fee.status, fee.ref, b.id);
       const svc = svcById(b.service_id);
       sendSms(ENV.OWNER_PHONE,
         `AVBOKNING${late ? ' (SEN)' : ''}\n${svc?.name} ${prettyWhen(b.start_ts)}${CFG.staff.length > 1 ? ` hos ${staffById(b.staff_id)?.name}` : ''}\nKund: ${b.name}, ${b.phone}` +
-        (late ? `\nAvgift ${b.price} kr: ${fee.status === 'charged' ? 'DEBITERAD' : 'MISSLYCKADES – kontakta kunden'}` : '\nTiden är ledig igen.'));
+        '\nTiden är ledig igen.');
       sendSms(b.phone, `Din tid ${prettyWhen(b.start_ts)} hos ${CFG.salonName} är avbokad.` +
-        (late ? ` Enligt villkoren debiteras ${b.price} kr för avbokning inom ${CFG.cancelWindowHours} h.` : ' Välkommen åter!'));
-      return json(res, 200, { ok: true, late, fee: late ? b.price : 0, feeStatus: fee.status });
+        ' Välkommen åter!');
+      return json(res, 200, { ok: true, late: false, fee: 0, feeStatus: null });
     }
 
     // ----- admin -----
@@ -368,11 +366,10 @@ const server = http.createServer(async (req, res) => {
         const b = db.prepare('SELECT * FROM bookings WHERE id=?').get(+m[1]);
         if (!b) return json(res, 404, { error: 'Hittades inte' });
         if (m[2] === 'noshow') {
-          if (b.status === 'noshow' && b.fee_status === 'charged') return json(res, 409, { error: 'Redan debiterad.' });
-          const fee = await chargeFee(b, 'Uteblivet besök');
-          db.prepare(`UPDATE bookings SET status='noshow', fee_status=?, fee_ref=? WHERE id=?`).run(fee.status, fee.ref, b.id);
-          if (fee.status === 'charged') sendSms(b.phone, `Du uteblev från din tid ${prettyWhen(b.start_ts)} hos ${CFG.salonName}. Enligt villkoren har ${b.price} kr debiterats.`);
-          return json(res, 200, { ok: true, feeStatus: fee.status, ref: fee.ref });
+          if (b.status === 'noshow') return json(res, 409, { error: 'Redan markerad som utebliven.' });
+          db.prepare(`UPDATE bookings SET status='noshow', fee_status='nästa besök', fee_ref=NULL WHERE id=?`).run(b.id);
+          sendSms(b.phone, `Du uteblev från din tid ${prettyWhen(b.start_ts)} hos ${CFG.salonName} utan att ha avbokat. Enligt våra avbokningsregler debiteras ${b.price} kr vid ditt nästa besök.`);
+          return json(res, 200, { ok: true, feeStatus: 'nästa besök' });
         }
         if (m[2] === 'cancel') {
           db.prepare(`UPDATE bookings SET status='cancelled', cancelled_at=?, fee_status='waived' WHERE id=?`).run(Date.now(), b.id);
@@ -401,7 +398,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-// ---------- påminnelse-SMS ca 26 h innan (sista chansen att avboka utan avgift) ----------
+// ---------- påminnelse-SMS ca 24 h innan ----------
 setInterval(() => {
   const now = Date.now();
   const rows = db.prepare(`SELECT * FROM bookings WHERE status='booked' AND reminded=0 AND service_id<>'block' AND start_ts BETWEEN ? AND ?`)
@@ -409,7 +406,7 @@ setInterval(() => {
   for (const b of rows) {
     db.prepare('UPDATE bookings SET reminded=1 WHERE id=?').run(b.id);
     sendSms(b.phone, `Påminnelse: ${svcById(b.service_id)?.name} hos ${CFG.salonName} ${prettyWhen(b.start_ts)}. ` +
-      `Kan du inte komma? Avboka kostnadsfritt de närmaste 2 timmarna: ${ENV.BASE_URL}/?avboka=${b.token}`);
+      `Får du förhinder, avboka här: ${ENV.BASE_URL}/?avboka=${b.token}`);
   }
 }, 5 * 60e3).unref();
 
@@ -417,7 +414,6 @@ if (require.main === module) {
   server.listen(ENV.PORT, () => {
     console.log(`KM Salong-bokning körs på ${ENV.BASE_URL} (port ${ENV.PORT})`);
     if (!ENV.ELKS_USER) console.log('  ! 46elks saknas – SMS skrivs bara ut i loggen.');
-    if (!ENV.STRIPE_SECRET) console.log('  ! Stripe saknas – kort sparas inte och avbokningsavgift kan inte dras.');
     if (!ENV.ADMIN_KEY) console.log('  ! ADMIN_KEY saknas – adminsidan är avstängd.');
   });
 }

@@ -65,8 +65,8 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
  {"@type":"Question","name":"Hur bokar jag tid hos KM Salong?","acceptedAnswer":{"@type":"Answer","text":"Välj behandling och tid direkt på hemsidan. Du får en bekräftelse på SMS. Du kan också ringa 076-585 29 88."}},
- {"@type":"Question","name":"Vad gäller vid avbokning?","acceptedAnswer":{"@type":"Answer","text":"Avboka kostnadsfritt senast 24 timmar före din tid via länken i SMS:et. Avbokning senare än 24 timmar innan, eller uteblivet besök, debiteras med hela behandlingens pris."}},
- {"@type":"Question","name":"Dras pengar från kortet när jag bokar?","acceptedAnswer":{"@type":"Answer","text":"Nej. Kortet registreras bara som garanti. Du betalar i salongen efter klippningen. Kortet debiteras endast vid sen avbokning eller uteblivet besök."}},
+ {"@type":"Question","name":"Vad gäller vid avbokning?","acceptedAnswer":{"@type":"Answer","text":"Får du förhinder ber vi dig att avboka din tid i förväg via länken i bekräftelse-SMS:et eller genom att ringa oss på 076-585 29 88. Uteblir du utan att ha avbokat debiteras hela behandlingens pris vid ditt nästa besök."}},
+ {"@type":"Question","name":"Hur betalar jag?","acceptedAnswer":{"@type":"Answer","text":"Du betalar i salongen efter besöket med kort eller Swish. Inga kortuppgifter behövs när du bokar."}},
  {"@type":"Question","name":"Klipper ni barn?","acceptedAnswer":{"@type":"Answer","text":"Ja, barnklippning för barn upp till 12 år kostar 250 kr."}},
  {"@type":"Question","name":"Var ligger KM Salong?","acceptedAnswer":{"@type":"Answer","text":"På Stengatan 1, 572 30 Oskarshamn – i centrala Oskarshamn."}}
 ]}
@@ -535,7 +535,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
         <li><svg><use href="#i-check"/></svg>Du betalar i salongen – inget dras vid bokning</li>
         <li><svg><use href="#i-check"/></svg>Hellre ringa? <a href="tel:+46765852988">076-585 29 88</a></li>
       </ul>
-      <div class="policy" id="policy"><b>Avbokningsregler:</b> Avboka kostnadsfritt senast <b>24 timmar</b> före din tid. Vid senare avbokning eller uteblivet besök debiteras <b>hela behandlingens pris</b> från kortet du registrerar vid bokningen.</div>
+      <div class="policy" id="policy"><b>Avbokningsregler:</b> Betalning sker i salongen efter besöket. Får du förhinder ber vi dig att <b>avboka din tid i förväg</b> via länken i bekräftelse-SMS:et eller genom att ringa oss på 076-585 29 88. Uteblir du utan att ha avbokat debiteras <b>hela behandlingens pris vid ditt nästa besök</b>.</div>
     </div>
 
     <div class="booker" id="booker">
@@ -575,19 +575,15 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
           <div class="field"><label for="fName">Namn</label><input id="fName" name="name" autocomplete="name" required maxlength="80"></div>
           <div class="field"><label for="fPhone">Mobilnummer</label><input id="fPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="07X-XXX XX XX" required></div>
           <div class="field"><label for="fEmail">E-post <span style="font-weight:400">(valfritt)</span></label><input id="fEmail" name="email" type="email" autocomplete="email"></div>
-          <label class="check"><input type="checkbox" id="fTerms"><span>Jag godkänner avbokningsreglerna: avbokning senare än 24 timmar före besöket, eller uteblivet besök, debiteras med <strong id="termsPrice">hela priset</strong> från det kort jag registrerar.</span></label>
+          <label class="check"><input type="checkbox" id="fTerms"><span>Jag godkänner avbokningsreglerna: uteblir jag utan att ha avbokat debiteras <strong id="termsPrice">hela priset</strong> vid mitt nästa besök.</span></label>
         </form>
       </div>
 
       <div class="pane" data-pane="5" hidden>
         <h3>Bekräfta bokning</h3>
-        <p class="sub">Kontrollera din bokning och registrera kort som garanti.</p>
+        <p class="sub">Kontrollera din bokning. Du betalar i salongen efter besöket.</p>
         <div class="summary" id="summary"></div>
-        <div class="card-box">
-          <h4><svg><use href="#i-lock"/></svg>Kort som garanti</h4>
-          <p>Inget dras nu – du betalar i salongen. Kortet debiteras bara vid sen avbokning eller uteblivet besök.</p>
-          <div id="cardMount"></div>
-        </div>
+        <div id="cardMount" hidden></div>
       </div>
 
       <div class="pane" data-pane="6" hidden>
@@ -659,8 +655,8 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
     </div>
     <div>
       <details><summary>Hur bokar jag tid?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Välj tjänst och tid här på sidan. Bekräftelsen kommer direkt på SMS. Du kan också ringa 076-585 29 88.</p></details>
-      <details><summary>Dras pengar från kortet när jag bokar?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Nej. Kortet registreras bara som garanti hos vår betalpartner Stripe – vi ser aldrig dina kortuppgifter. Du betalar i salongen efter besöket.</p></details>
-      <details><summary>Vad gäller om jag behöver avboka?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Avboka kostnadsfritt senast 24 timmar före din tid via länken i bekräftelse-SMS:et. Vid senare avbokning eller om du uteblir debiteras hela behandlingens pris. Då kan vi hålla tiderna åt alla som vill komma.</p></details>
+      <details><summary>Hur betalar jag?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Du betalar i salongen efter besöket med kort eller Swish. Du behöver inte ange några kortuppgifter när du bokar.</p></details>
+      <details><summary>Vad gäller om jag behöver avboka?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Får du förhinder ber vi dig att avboka din tid i förväg via länken i bekräftelse-SMS:et eller genom att ringa oss på 076-585 29 88. Uteblir du utan att ha avbokat debiteras hela behandlingens pris vid ditt nästa besök. Då kan vi hålla tiderna åt alla som vill komma.</p></details>
       <details><summary>Hur lång tid tar ett besök?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Hår och barnklippning tar ungefär 30 minuter, skägg 20 minuter och hår och skägg ungefär 45 minuter.</p></details>
       <details><summary>Klipper ni barn?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Absolut. Barnklippning för barn upp till 12 år kostar 250 kr.</p></details>
       <details><summary>Var parkerar jag?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Salongen ligger på Stengatan 1 i centrala Oskarshamn med gatu- och centrumparkering i närheten.</p></details>
@@ -917,7 +913,7 @@ function summaryHtml(b){
 async function mountCard(){
   var m=$("#cardMount");
   if(!Store.live||!CFG.cardRequired||!CFG.stripeKey){
-    m.innerHTML='<div class="demo-card"><svg><use href="#i-card"/></svg><span>'+(Store.live?'Kortregistrering är inte aktiverad ännu – bokningen gäller ändå.':'<strong>Demoläge:</strong> här visas Stripes säkra kortformulär när sidan är live. Inga kortuppgifter samlas in i demon.')+'</span></div>';
+    m.innerHTML='';
     return;
   }
   m.innerHTML='<div class="demo-card"><span class="spin"></span><span>Laddar säkert kortformulär…</span></div>';
@@ -994,13 +990,13 @@ async function confirmBooking(){
 }
 function ics(b){
   var f=function(ts){var d=new Date(ts);return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+"T"+pad(d.getUTCHours())+pad(d.getUTCMinutes())+"00Z";};
-  var txt=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KM Salong//Bokning//SV","BEGIN:VEVENT","UID:"+b.token+"@kmsalong.se","DTSTAMP:"+f(Date.now()),"DTSTART:"+f(b.start),"DTEND:"+f(b.end),"SUMMARY:"+b.service+" – KM Salong","LOCATION:Stengatan 1\\, 572 30 Oskarshamn","DESCRIPTION:Frisör: "+b.staff+". Avboka senast 24 h innan.","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  var txt=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KM Salong//Bokning//SV","BEGIN:VEVENT","UID:"+b.token+"@kmsalong.se","DTSTAMP:"+f(Date.now()),"DTSTART:"+f(b.start),"DTEND:"+f(b.end),"SUMMARY:"+b.service+" – KM Salong","LOCATION:Stengatan 1\\, 572 30 Oskarshamn","DESCRIPTION:Frisör: "+b.staff+". Får du förhinder, avboka i förväg.","END:VEVENT","END:VCALENDAR"].join("\r\n");
   return "data:text/calendar;charset=utf-8,"+encodeURIComponent(txt);
 }
 function showDone(b){
   $("#doneBox").innerHTML='<span class="tick"><svg><use href="#i-check"/></svg></span><h3>Din tid är bokad!</h3><p class="sub" style="margin:0">Bekräftelse skickas till '+esc(st.details.phone)+'. Välkommen, '+esc(b.name.split(" ")[0])+'!</p><div class="summary">'+summaryHtml(b)+'</div>'+
   '<div class="done-actions"><a class="btn btn-line" download="km-salong-bokning.ics" href="'+ics(b)+'"><svg><use href="#i-cal"/></svg>Lägg till i kalender</a><button type="button" class="btn btn-line" data-cancel="'+b.token+'">Avboka</button><button type="button" class="btn btn-brass" id="againBtn">Boka en till</button></div>'+
-  '<p style="font-size:.84rem;color:var(--muted);max-width:44ch">Avboka kostnadsfritt senast 24 timmar innan via länken i SMS:et. Senare avbokning eller uteblivet besök debiteras '+kr(b.price)+'.</p>';
+  '<p style="font-size:.84rem;color:var(--muted);max-width:44ch">Betalning sker i salongen. Får du förhinder, avboka i förväg via länken i SMS:et eller ring oss. Uteblir du utan att ha avbokat debiteras '+kr(b.price)+' vid ditt nästa besök.</p>';
   go(6);
 }
 
@@ -1034,16 +1030,15 @@ async function openCancel(tok){
     var b=await Store.get(tok);
     if(b.status!=="booked"){body.innerHTML='<p>Den här bokningen är redan avbokad.</p>';return;}
     body.innerHTML='<div class="summary"><div><span>Tjänst</span><strong>'+esc(b.service)+'</strong></div>'+(single()?'':'<div><span>Frisör</span><strong>'+esc(b.staff)+'</strong></div>')+'<div><span>Tid</span><strong>'+esc(b.when)+'</strong></div></div>'+
-      (b.lateCancel?'<div class="warn"><strong>Mindre än 24 timmar kvar.</strong> Enligt avbokningsreglerna debiteras hela priset, <strong>'+kr(b.price)+'</strong>, från ditt registrerade kort.</div><label class="check"><input type="checkbox" id="feeOk"><span>Jag förstår att '+kr(b.price)+' debiteras.</span></label>':'<p style="color:var(--muted)">Avbokningen är kostnadsfri eftersom det är mer än 24 timmar kvar.</p>')+
+      '<p style="color:var(--muted)">Avbokningen är kostnadsfri. Tack för att du hör av dig!</p>'+
       '<p class="err" id="cErr" hidden></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-brass" id="doCancel">Avboka tiden</button><button type="button" class="btn btn-line" data-close>Behåll tiden</button></div>';
     $("#doCancel").addEventListener("click",async function(){
       var ce=$("#cErr");ce.hidden=true;
-      if(b.lateCancel&&!$("#feeOk").checked){ce.textContent="Bekräfta att du godkänner avgiften.";ce.hidden=false;return;}
       this.disabled=true;
       try{
         var r=await Store.cancel(tok,b.lateCancel);
-        body.innerHTML='<p>Din tid <strong>'+esc(b.when)+'</strong> är avbokad.'+(r.late?' En avgift på '+kr(r.fee)+' '+(r.feeStatus==="charged"?'har debiterats':'kommer att debiteras')+' enligt avbokningsreglerna.':' Ingen avgift tas ut. Välkommen åter!')+'</p><button type="button" class="btn btn-line" data-close>Stäng</button>';
-        if(!Store.live)setTimeout(function(){showSms("SMS till ägaren · "+CFG.ownerPhone,"AVBOKNING"+(r.late?" (SEN)":"")+"\n"+b.service+" "+b.when+"\nKund: "+b.name+(r.late?"\nAvgift "+r.fee+" kr: DEBITERAD":"\nTiden är ledig igen."));},400);
+        body.innerHTML='<p>Din tid <strong>'+esc(b.when)+'</strong> är avbokad.'+' Ingen avgift tas ut. Välkommen åter!'+'</p><button type="button" class="btn btn-line" data-close>Stäng</button>';
+        if(!Store.live)setTimeout(function(){showSms("SMS till ägaren · "+CFG.ownerPhone,"AVBOKNING"+(r.late?" (SEN)":"")+"\n"+b.service+" "+b.when+"\nKund: "+b.name+"\nTiden är ledig igen.");},400);
         if(st.step===3)loadSlots();
       }catch(e){ce.textContent=e.message;ce.hidden=false;this.disabled=false;}
     });

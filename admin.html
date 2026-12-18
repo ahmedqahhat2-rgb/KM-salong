@@ -78,8 +78,8 @@ async function load(){
       var dt=new Date(d+"T00:00");
       return '<div class="day"><h2>'+dt.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"})+' · '+by[d].filter(function(b){return b.status==="booked"&&b.service;}).length+' bokningar</h2>'+by[d].map(function(b){
         var blk=!b.service;
-        return '<div class="b s-'+b.status+' '+b.status+'"><div class="t">'+b.time+'</div><div><strong>'+esc(blk?"⛔ "+b.name:b.service)+'</strong>'+(blk?'':' · '+esc(b.name))+'<span class="tag">'+esc(b.staff)+'</span><span class="tag st">'+L[b.status]+'</span>'+(b.fee_status?'<span class="tag">Avgift: '+esc(b.fee_status)+'</span>':'')+'<small>'+(blk?'Blockerad tid':'<a href="tel:'+esc(b.phone)+'" style="color:inherit">'+esc(b.phone)+'</a> · '+b.price+' kr'+(b.card?' · kort sparat':' · inget kort'))+'</small></div><div class="act">'+
-          (b.status==="booked"?(blk?'<button data-a="cancel" data-id="'+b.id+'">Ta bort</button>':'<button data-a="done" data-id="'+b.id+'">Klar</button><button data-a="noshow" data-id="'+b.id+'">Uteblev – debitera</button><button data-a="cancel" data-id="'+b.id+'">Avboka (utan avgift)</button>'):'')+'</div></div>';
+        return '<div class="b s-'+b.status+' '+b.status+'"><div class="t">'+b.time+'</div><div><strong>'+esc(blk?"⛔ "+b.name:b.service)+'</strong>'+(blk?'':' · '+esc(b.name))+'<span class="tag">'+esc(b.staff)+'</span><span class="tag st">'+L[b.status]+'</span>'+(b.fee_status?'<span class="tag">Avgift: '+esc(b.fee_status)+'</span>':'')+'<small>'+(blk?'Blockerad tid':'<a href="tel:'+esc(b.phone)+'" style="color:inherit">'+esc(b.phone)+'</a> · '+b.price+' kr'+'')+'</small></div><div class="act">'+
+          (b.status==="booked"?(blk?'<button data-a="cancel" data-id="'+b.id+'">Ta bort</button>':'<button data-a="done" data-id="'+b.id+'">Klar</button><button data-a="noshow" data-id="'+b.id+'">Uteblev</button><button data-a="cancel" data-id="'+b.id+'">Avboka (utan avgift)</button>'):'')+'</div></div>';
       }).join("")+'</div>';
     }).join("")||'<p class="msg">Inga bokningar i perioden.</p>';
     $("#msg").textContent="";
@@ -91,10 +91,10 @@ $("#logout").onclick=function(){sessionStorage.removeItem("km_admin");location.r
 ["#reload","#from","#days","#staffF"].forEach(function(s){$(s).addEventListener(s==="#reload"?"click":"change",load);});
 $("#list").addEventListener("click",async function(e){
   var b=e.target.closest("[data-a]");if(!b)return;
-  var a=b.dataset.a,txt={noshow:"Markera som uteblivet och debitera hela priset från kundens kort?",cancel:"Avboka tiden utan avgift? Kunden får ett SMS.",done:"Markera som klar?"}[a];
+  var a=b.dataset.a,txt={noshow:"Markera som uteblivet? Kunden får ett SMS om att hela priset tas ut vid nästa besök.",cancel:"Avboka tiden utan avgift? Kunden får ett SMS.",done:"Markera som klar?"}[a];
   if(!confirm(txt))return;
   b.disabled=true;
-  try{var r=await api("POST","/api/admin/bookings/"+b.dataset.id+"/"+a);if(a==="noshow")alert(r.feeStatus==="charged"?"Avgiften är debiterad.":"Debiteringen misslyckades ("+(r.ref||"okänt")+"). Kontakta kunden.");load();}
+  try{var r=await api("POST","/api/admin/bookings/"+b.dataset.id+"/"+a);if(a==="noshow")alert("Markerad som utebliven. Ta ut avgiften vid kundens nästa besök.");load();}
   catch(err){alert(err.message);b.disabled=false;}
 });
 $("#bSave").onclick=async function(){
