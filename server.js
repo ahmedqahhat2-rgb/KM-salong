@@ -168,7 +168,7 @@ async function chargeFee(b, reason) {
     const pi = await stripe('POST', '/payment_intents', {
       amount: b.price * 100, currency: 'sek',
       customer: b.stripe_customer, payment_method: b.stripe_pm,
-      off_session: 'true', confirm: 'true',
+      off_session: 'true', confirm: 'true', 'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never',
       description: `${CFG.salonName}: ${reason} – ${svcById(b.service_id)?.name} ${prettyWhen(b.start_ts)}`,
       metadata: { booking_id: b.id, reason },
     }, );
@@ -262,7 +262,7 @@ const server = http.createServer(async (req, res) => {
       if (!name || !phone) return json(res, 400, { error: 'Fyll i namn och ett giltigt mobilnummer.' });
       const customer = await stripe('POST', '/customers', { name, phone, email: email || undefined, metadata: { source: 'webbokning' } });
       const si = await stripe('POST', '/setup_intents', {
-        customer: customer.id, usage: 'off_session', 'payment_method_types[0]': 'card',
+        customer: customer.id, usage: 'off_session', 'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never',
         description: `${CFG.salonName} – kort för avbokningsvillkor`,
       });
       return json(res, 200, { clientSecret: si.client_secret, setupIntentId: si.id });
