@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KM Salong – Bokningar (admin)</title>
+<style>
+:root{--bg:#0E0D0C;--panel:#1B1815;--line:#2C2824;--cream:#F4EFE7;--muted:#A39A8D;--brass:#C9A05A;--red:#E0675C;--ok:#5FB283}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--cream);font-size:15px;line-height:1.5}
+.wrap{width:min(980px,100% - 28px);margin:0 auto;padding:24px 0 60px}
+h1{font-size:1.4rem;letter-spacing:.04em}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
+input,select,button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:0 12px}
+button{cursor:pointer}
+.pri{background:var(--brass);color:#16130F;border-color:var(--brass);font-weight:700}
+.day{margin-top:22px}
+.day h2{font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
+.b{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:8px}
+.b .t{font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums}
+.b small{color:var(--muted);display:block}
+.b .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.b .act button{min-height:36px;font-size:.82rem}
+.tag{font-size:.72rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line);margin-left:6px}
+.cancelled,.noshow{opacity:.55}
+.s-noshow .tag.st{border-color:var(--red);color:var(--red)}
+.s-done .tag.st{border-color:var(--ok);color:var(--ok)}
+.msg{color:var(--muted);margin-top:10px}
+details{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+summary{cursor:pointer;font-weight:700}
+.grid{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:600px){.b{grid-template-columns:56px 1fr}.b .act{grid-column:1/-1;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>KM SALONG · Bokningar</h1>
+  <div id="login" class="bar">
+    <input id="key" type="password" placeholder="Adminlösenord" autocomplete="current-password">
+    <button class="pri" id="loginBtn">Logga in</button>
+  </div>
+  <div id="app" hidden>
+    <div class="bar">
+      <input type="date" id="from">
+      <select id="days"><option value="1">1 dag</option><option value="7" selected>7 dagar</option><option value="30">30 dagar</option></select>
+      <select id="staffF"><option value="">Alla frisörer</option></select>
+      <button id="reload">Uppdatera</button>
+      <button id="logout">Logga ut</button>
+    </div>
+    <details>
+      <summary>Blockera tid (lunch, ledighet)</summary>
+      <div class="grid">
+        <select id="bStaff"></select><input type="date" id="bDate"><input type="time" id="bFrom" value="12:00"><input type="time" id="bTo" value="13:00"><input id="bReason" placeholder="Anledning" value="Lunch"><button class="pri" id="bSave">Blockera</button>
+      </div>
+    </details>
+    <div id="list"></div>
+    <p class="msg" id="msg"></p>
+  </div>
+</div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s);},KEY=sessionStorage.getItem("km_admin")||"",STAFF=[];
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+var today=new Date(),iso=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+$("#from").value=iso;$("#bDate").value=iso;
+async function api(m,u,b){var r=await fetch(u,{method:m,headers:Object.assign({"x-admin-key":KEY},b?{"Content-Type":"application/json"}:{}),body:b?JSON.stringify(b):undefined});var j=await r.json().catch(function(){return {};});if(!r.ok){var e=new Error(j.error||"Fel");e.status=r.status;throw e;}return j;}
+async function load(){
+  $("#msg").textContent="Hämtar…";
+  try{
+    var j=await api("GET","/api/admin/bookings?from="+$("#from").value+"&days="+$("#days").value);
+    $("#login").hidden=true;$("#app").hidden=false;
+    if(!STAFF.length){STAFF=j.staff;var o=STAFF.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>';}).join("");$("#staffF").innerHTML+=o;$("#bStaff").innerHTML=o;}
+    var f=$("#staffF").value,rows=j.bookings.filter(function(b){return !f||b.staffId===f;}),by={};
+    rows.forEach(function(b){(by[b.date]=by[b.date]||[]).push(b);});
+    var L={booked:"Bokad",cancelled:"Avbokad",noshow:"Uteblev",done:"Klar"};
+    $("#list").innerHTML=Object.keys(by).map(function(d){
+      var dt=new Date(d+"T00:00");
+      return '<div class="day"><h2>'+dt.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"})+' · '+by[d].filter(function(b){return b.status==="booked"&&b.service;}).length+' bokningar</h2>'+by[d].map(function(b){
+        var blk=!b.service;
+        return '<div class="b s-'+b.status+' '+b.status+'"><div class="t">'+b.time+'</div><div><strong>'+esc(blk?"⛔ "+b.name:b.service)+'</strong>'+(blk?'':' · '+esc(b.name))+'<span class="tag">'+esc(b.staff)+'</span><span class="tag st">'+L[b.status]+'</span>'+(b.fee_status?'<span class="tag">Avgift: '+esc(b.fee_status)+'</span>':'')+'<small>'+(blk?'Blockerad tid':'<a href="tel:'+esc(b.phone)+'" style="color:inherit">'+esc(b.phone)+'</a> · '+b.price+' kr'+(b.card?' · kort sparat':' · inget kort'))+'</small></div><div class="act">'+
+          (b.status==="booked"?(blk?'<button data-a="cancel" data-id="'+b.id+'">Ta bort</button>':'<button data-a="done" data-id="'+b.id+'">Klar</button><button data-a="noshow" data-id="'+b.id+'">Uteblev – debitera</button><button data-a="cancel" data-id="'+b.id+'">Avboka (utan avgift)</button>'):'')+'</div></div>';
+      }).join("")+'</div>';
+    }).join("")||'<p class="msg">Inga bokningar i perioden.</p>';
+    $("#msg").textContent="";
+  }catch(e){ if(e.status===401){sessionStorage.removeItem("km_admin");$("#login").hidden=false;$("#app").hidden=true;} $("#msg").textContent=e.message; if(e.status===401)alert("Fel lösenord"); }
+}
+$("#loginBtn").onclick=function(){KEY=$("#key").value;sessionStorage.setItem("km_admin",KEY);load();};
+$("#key").onkeydown=function(e){if(e.key==="Enter")$("#loginBtn").click();};
+$("#logout").onclick=function(){sessionStorage.removeItem("km_admin");location.reload();};
+["#reload","#from","#days","#staffF"].forEach(function(s){$(s).addEventListener(s==="#reload"?"click":"change",load);});
+$("#list").addEventListener("click",async function(e){
+  var b=e.target.closest("[data-a]");if(!b)return;
+  var a=b.dataset.a,txt={noshow:"Markera som uteblivet och debitera hela priset från kundens kort?",cancel:"Avboka tiden utan avgift? Kunden får ett SMS.",done:"Markera som klar?"}[a];
+  if(!confirm(txt))return;
+  b.disabled=true;
+  try{var r=await api("POST","/api/admin/bookings/"+b.dataset.id+"/"+a);if(a==="noshow")alert(r.feeStatus==="charged"?"Avgiften är debiterad.":"Debiteringen misslyckades ("+(r.ref||"okänt")+"). Kontakta kunden.");load();}
+  catch(err){alert(err.message);b.disabled=false;}
+});
+$("#bSave").onclick=async function(){
+  try{await api("POST","/api/admin/block",{staffId:$("#bStaff").value,date:$("#bDate").value,from:$("#bFrom").value,to:$("#bTo").value,reason:$("#bReason").value});load();}
+  catch(e){alert(e.message);}
+};
+if(KEY)load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+{
+  "salonName": "KM Salong",
+  "ownerPhone": "+46765852988",
+  "timezone": "Europe/Stockholm",
+  "slotStepMin": 15,
+  "minNoticeMin": 60,
+  "bookAheadDays": 30,
+  "cancelWindowHours": 24,
+  "hours": {
+    "1": [
+      "09:30",
+      "19:00"
+    ],
+    "2": [
+      "09:30",
+      "19:00"
+    ],
+    "3": [
+      "09:30",
+      "19:00"
+    ],
+    "4": [
+      "09:30",
+      "19:00"
+    ],
+    "5": [
+      "09:30",
+      "19:00"
+    ],
+    "6": [
+      "09:30",
+      "19:00"
+    ],
+    "0": null
+  },
+  "closedDates": [
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-26",
+    "2026-12-31",
+    "2027-01-01"
+  ],
+  "staff": [
+    {
+      "id": "km",
+      "name": "KM",
+      "role": "Frisör & barberare"
+    }
+  ],
+  "services": [
+    {
+      "id": "har",
+      "name": "Hår",
+      "desc": "Klippning med sax och maskin – klassiskt, fade eller det du vill ha",
+      "min": 30,
+      "price": 300
+    },
+    {
+      "id": "skagg",
+      "name": "Skägg",
+      "desc": "Trimning, formning och skarpa konturer",
+      "min": 20,
+      "price": 200
+    },
+    {
+      "id": "harskagg",
+      "name": "Hår och skägg",
+      "desc": "Klippning och skägg i samma besök",
+      "min": 45,
+      "price": 400
+    },
+    {
+      "id": "barn",
+      "name": "Barn",
+      "desc": "Klippning för barn upp till 12 år",
+      "min": 30,
+      "price": 250
+    }
+  ]
+}
