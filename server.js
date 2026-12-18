@@ -117,6 +117,8 @@ function freeSlots(staffId, dateStr, durMin) {
     if (t < earliest || t > latest) continue;
     const e = t + durMin * 60e3;
     if (rows.some(r => r.start_ts < e && r.end_ts > t)) continue;
+    // Lunch/raster: ingen behandling får överlappa
+    if ((CFG.breaks || []).some(([bs, be]) => localTs(dateStr, bs) < e && localTs(dateStr, be) > t)) continue;
     out.push(hm(new Date(t)));
   }
   return out;
@@ -239,7 +241,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/api/config') {
       return json(res, 200, {
         live: true, cardRequired: CARD_REQUIRED, stripeKey: ENV.STRIPE_PUBLISHABLE || null,
-        staff: CFG.staff, services: CFG.services, hours: CFG.hours, closedDates: CFG.closedDates,
+        staff: CFG.staff, services: CFG.services, hours: CFG.hours, breaks: CFG.breaks || [], closedDates: CFG.closedDates,
         bookAheadDays: CFG.bookAheadDays, cancelWindowHours: CFG.cancelWindowHours,
       });
     }

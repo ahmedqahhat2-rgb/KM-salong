@@ -1059,13 +1059,15 @@ function renderHours(){
   var now=new Date(),d=now.getDay(),t=now.getHours()*60+now.getMinutes();
   var mins=function(s){var a=s.split(":").map(Number);return a[0]*60+a[1];};
   var h=CFG.hours[String(d)],txt="Stängt",on=false,todayClosed=CFG.closedDates.indexOf(ymd(now))>=0;
-  if(h&&!todayClosed&&t>=mins(h[0])&&t<mins(h[1])){on=true;txt="Öppet nu · stänger "+h[1];}
+  var br=(CFG.breaks||[]).filter(function(x){return t>=mins(x[0])&&t<mins(x[1]);})[0];
+  if(h&&!todayClosed&&br){txt="Lunchstängt · öppnar "+br[1];}
+  else if(h&&!todayClosed&&t>=mins(h[0])&&t<mins(h[1])){on=true;txt="Öppet nu · stänger "+h[1];}
   else{for(var k=0;k<14;k++){var dt=new Date(now);dt.setDate(now.getDate()+k);var hh=CFG.hours[String(dt.getDay())];
     if(!hh||CFG.closedDates.indexOf(ymd(dt))>=0)continue;
     if(k===0&&t<mins(hh[0])){txt="Stängt · öppnar idag "+hh[0];break;}
     if(k>0){txt="Stängt · öppnar "+(k===1?"imorgon":DAYL[dt.getDay()].toLowerCase())+" "+hh[0];break;}}}
   $("#openText").textContent=txt;$("#openDot").classList.toggle("on",on);
-  $("#hours").innerHTML=[1,2,3,4,5,6,0].map(function(x){var y=CFG.hours[String(x)];return '<tr'+(x===d?' class="today"':'')+'><td>'+DAYL[x]+'</td><td>'+(y?y[0]+" – "+y[1]:"Stängt")+'</td></tr>';}).join("");
+  $("#hours").innerHTML=[1,2,3,4,5,6,0].map(function(x){var y=CFG.hours[String(x)];return '<tr'+(x===d?' class="today"':'')+'><td>'+DAYL[x]+'</td><td>'+(y?y[0]+" – "+y[1]:"Stängt")+'</td></tr>';}).join("")+(CFG.breaks||[]).map(function(x){return '<tr><td>Lunch (mån–lör)</td><td>'+x[0]+" – "+x[1]+'</td></tr>';}).join("");
 }
 
 /* ============ Start ============ */
