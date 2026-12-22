@@ -52,28 +52,28 @@
       "id": "har",
       "name": "Hår",
       "desc": "Klippning med sax och maskin – klassiskt, fade eller det du vill ha",
-      "min": 30,
+      "min": 25,
       "price": 300
     },
     {
       "id": "skagg",
       "name": "Skägg",
       "desc": "Trimning, formning och skarpa konturer",
-      "min": 20,
+      "min": 15,
       "price": 200
     },
     {
       "id": "harskagg",
       "name": "Hår och skägg",
       "desc": "Klippning och skägg i samma besök",
-      "min": 45,
+      "min": 35,
       "price": 400
     },
     {
       "id": "barn",
       "name": "Barn",
       "desc": "Klippning för barn upp till 12 år",
-      "min": 30,
+      "min": 25,
       "price": 250
     }
   ]

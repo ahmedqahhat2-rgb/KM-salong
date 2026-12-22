@@ -616,7 +616,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
       <div class="facts">
         <div class="fact"><span class="ic"><svg><use href="#i-star"/></svg></span><div><b>5,0 i snittbetyg</b><span>103 recensioner på Google</span></div></div>
         <div class="fact"><span class="ic"><svg><use href="#i-smile"/></svg></span><div><b>Avkopplande &amp; mysigt</b><span>Så beskriver kunderna stämningen</span></div></div>
-        <div class="fact"><span class="ic"><svg><use href="#i-clock"/></svg></span><div><b>Klart på 30 min</b><span>De flesta besök tar 0–30 min</span></div></div>
+        <div class="fact"><span class="ic"><svg><use href="#i-clock"/></svg></span><div><b>Klart på 25 min</b><span>De flesta besök tar 15–35 min</span></div></div>
         <div class="fact"><span class="ic"><svg><use href="#i-pin"/></svg></span><div><b>Sedan 2019</b><span>Stengatan 1, centrala Oskarshamn</span></div></div>
       </div>
     </div>
@@ -657,7 +657,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
       <details><summary>Hur bokar jag tid?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Välj tjänst och tid här på sidan. Bekräftelsen kommer direkt på SMS. Du kan också ringa 076-585 29 88.</p></details>
       <details><summary>Hur betalar jag?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Du betalar i salongen efter besöket med kort eller Swish. Du behöver inte ange några kortuppgifter när du bokar.</p></details>
       <details><summary>Vad gäller om jag behöver avboka?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Får du förhinder ber vi dig att avboka din tid i förväg via länken i bekräftelse-SMS:et eller genom att ringa oss på 076-585 29 88. Uteblir du utan att ha avbokat debiteras hela behandlingens pris vid ditt nästa besök. Då kan vi hålla tiderna åt alla som vill komma.</p></details>
-      <details><summary>Hur lång tid tar ett besök?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Hår och barnklippning tar ungefär 30 minuter, skägg 20 minuter och hår och skägg ungefär 45 minuter.</p></details>
+      <details><summary>Hur lång tid tar ett besök?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Hår och barnklippning tar ungefär 25 minuter, skägg 15 minuter och hår och skägg ungefär 35 minuter.</p></details>
       <details><summary>Klipper ni barn?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Absolut. Barnklippning för barn upp till 12 år kostar 250 kr.</p></details>
       <details><summary>Var parkerar jag?<span class="pl"><svg width="14" height="14"><use href="#i-plus"/></svg></span></summary><p>Salongen ligger på Stengatan 1 i centrala Oskarshamn med gatu- och centrumparkering i närheten.</p></details>
     </div>
@@ -759,10 +759,10 @@ var DEFAULT_CFG = {
   closedDates:[],
   staff:[{id:"km",name:"KM",role:"Frisör & barberare"}],
   services:[
-    {id: "har", name: "Hår", desc: "Klippning med sax och maskin – klassiskt, fade eller det du vill ha", min: 30, price: 300},
-    {id: "skagg", name: "Skägg", desc: "Trimning, formning och skarpa konturer", min: 20, price: 200},
-    {id: "harskagg", name: "Hår och skägg", desc: "Klippning och skägg i samma besök", min: 45, price: 400},
-    {id: "barn", name: "Barn", desc: "Klippning för barn upp till 12 år", min: 30, price: 250}
+    {id: "har", name: "Hår", desc: "Klippning med sax och maskin – klassiskt, fade eller det du vill ha", min: 25, price: 300},
+    {id: "skagg", name: "Skägg", desc: "Trimning, formning och skarpa konturer", min: 15, price: 200},
+    {id: "harskagg", name: "Hår och skägg", desc: "Klippning och skägg i samma besök", min: 35, price: 400},
+    {id: "barn", name: "Barn", desc: "Klippning för barn upp till 12 år", min: 25, price: 250}
   ]
 };
 var STEP_MIN=15, NOTICE_MIN=60, API=(window.KM_API_BASE||"");
